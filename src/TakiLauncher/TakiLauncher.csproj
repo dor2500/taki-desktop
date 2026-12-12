@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="..\..\assets\taki.swf" LogicalName="TakiLauncher.taki.swf" />
+    <EmbeddedResource Include="..\..\assets\info.xml" LogicalName="TakiLauncher.info.xml" />
     <EmbeddedResource Include="..\..\tools\ruffle\ruffle.exe" LogicalName="TakiLauncher.ruffle.exe" />
   </ItemGroup>
 
