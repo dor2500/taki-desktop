@@ -1,0 +1,14 @@
+# .NET build artifacts
+bin/
+obj/
+dist/
+*.user
+
+# Downloaded Ruffle binaries (fetched automatically by scripts/build.ps1)
+tools/
+
+# IDE & OS files
+.vs/
+.vscode/
+Thumbs.db
+.DS_Store
