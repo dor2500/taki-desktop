@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Reflection;
+using System.Runtime.InteropServices;
 
 namespace TakiLauncher;
 
@@ -25,6 +26,8 @@ internal static class Program
 
             ExtractResourceIfChanged("TakiLauncher.ruffle.exe", rufflePath);
             ExtractResourceIfChanged("TakiLauncher.taki.swf", swfPath);
+            // Hebrew UI texts the game loads at runtime (the original server used to serve this file).
+            ExtractResourceIfChanged("TakiLauncher.info.xml", Path.Combine(runtimeDir, "info.xml"));
 
             var startInfo = new ProcessStartInfo
             {
@@ -33,13 +36,18 @@ internal static class Program
                 UseShellExecute = false
             };
 
+            (int width, int height) = GetWindowSize();
+
             startInfo.ArgumentList.Add("--no-gui");
             startInfo.ArgumentList.Add("--width");
-            startInfo.ArgumentList.Add("1004");
+            startInfo.ArgumentList.Add(width.ToString());
             startInfo.ArgumentList.Add("--height");
-            startInfo.ArgumentList.Add("623");
+            startInfo.ArgumentList.Add(height.ToString());
             startInfo.ArgumentList.Add("--scale");
             startInfo.ArgumentList.Add("show-all");
+            // Vector content is re-rasterized at the window size; best quality = 4x AA + high-quality bitmap downsampling.
+            startInfo.ArgumentList.Add("--quality");
+            startInfo.ArgumentList.Add("best");
             startInfo.ArgumentList.Add("--save-directory");
             startInfo.ArgumentList.Add(savesDir);
             startInfo.ArgumentList.Add(swfPath);
@@ -63,6 +71,41 @@ internal static class Program
             File.WriteAllText(Path.Combine(logDir, "last-error.log"), ex.ToString());
             return 1;
         }
+    }
+
+    [DllImport("user32.dll")]
+    private static extern int GetSystemMetrics(int nIndex);
+
+    private const int SM_CXSCREEN = 0;
+    private const int SM_CYSCREEN = 1;
+    private const int BaseWidth = 1004;
+    private const int BaseHeight = 623;
+
+    /// <summary>
+    /// Returns a 16:9-ish window size that fills the primary monitor as far as 4K (3840x2160),
+    /// keeping the original 1004x623 aspect ratio. Falls back to the original size if the screen is unknown.
+    /// </summary>
+    private static (int Width, int Height) GetWindowSize()
+    {
+        int screenW = GetSystemMetrics(SM_CXSCREEN);
+        int screenH = GetSystemMetrics(SM_CYSCREEN);
+        if (screenW <= 0 || screenH <= 0)
+        {
+            return (BaseWidth, BaseHeight);
+        }
+
+        // Use the largest window of the original aspect ratio that fits the screen, capped at 4K.
+        double aspect = (double)BaseWidth / BaseHeight;
+        int maxW = Math.Min(screenW, 3840);
+        int maxH = Math.Min(screenH, 2160);
+        int w = maxW;
+        int h = (int)Math.Round(w / aspect);
+        if (h > maxH)
+        {
+            h = maxH;
+            w = (int)Math.Round(h * aspect);
+        }
+        return (w, h);
     }
 
     /// <summary>
