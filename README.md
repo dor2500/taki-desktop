@@ -38,3 +38,7 @@ The script automatically downloads Ruffle (`v0.8.0`), embeds `assets/taki.swf` a
     └── workflows/
         └── build.yml       # CI build & release workflow
 ```
+
+## תנאי שימוש ופרטיות | Terms and Privacy
+
+[תנאי שימוש | Terms of Use](TERMS.md) · [מדיניות פרטיות | Privacy Policy](PRIVACY.md)
